@@ -536,6 +536,15 @@ body.print .progress,body.print .hint{display:none}
   if(print){document.body.classList.add('print');return;}
   function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')';}
   addEventListener('resize',fit);fit();
+  var fsDone=false,hint=document.createElement('div');
+  hint.className='fs-hint';hint.textContent='Нажмите в любом месте, чтобы открыть на весь экран';
+  hint.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:99;padding:12px 22px;border-radius:999px;background:rgba(20,22,26,.82);color:#fff;font:500 15px/1.2 Geometria,system-ui,sans-serif;letter-spacing:.01em;pointer-events:none;transition:opacity .4s';
+  document.body.appendChild(hint);
+  function fsOn(){var d=document.documentElement,r=d.requestFullscreen||d.webkitRequestFullscreen;if(r){try{var p=r.call(d);if(p&&p.catch)p.catch(function(){});}catch(_){}}}
+  function first(e){if(fsDone||document.fullscreenElement)return;fsDone=true;hint.style.opacity='0';setTimeout(function(){hint.remove();},450);
+    fsOn();if(e.type!=='keydown'||e.key!=='f'&&e.key!=='F'){e.stopImmediatePropagation();e.preventDefault&&e.type!=='touchstart'&&e.preventDefault();}}
+  ['click','keydown'].forEach(function(t){addEventListener(t,first,true);});
+  fsOn();
   var cur=0;
   function go(n){n=Math.max(0,Math.min(slides.length-1,n));
     slides.forEach(function(el,i){el.classList.toggle('on',i===n);el.setAttribute('aria-hidden',i===n?'false':'true');});
